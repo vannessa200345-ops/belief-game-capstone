@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '@/api'
 import { useGame } from '@/api/useGame'
 import { BrandMark } from '@/components/BrandMark'
+import { JoinQrOverlay } from '@/components/JoinQrOverlay'
 import { LiveTally } from '@/components/LiveTally'
 import { SelfPaceNotice } from '@/components/SelfPaceNotice'
 import { Frame } from '@/components/Frame'
@@ -29,6 +30,7 @@ export function HostLobbyPage() {
   const [copied, setCopied] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
   const [copyError, setCopyError] = useState(false)
+  const [showQr, setShowQr] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [hostName, setHostName] = useState('')
   usePageTitle(tx('信念遊戲 · 開場', 'Belief Game · Open a room'))
@@ -43,6 +45,7 @@ export function HostLobbyPage() {
   const shareUrl = sharePath ? `${window.location.origin}${sharePath}` : ''
   const deckName = lang === 'en' ? deck.nameEn : deck.name
   const deckNote = lang === 'en' ? deck.noteEn : deck.note
+  const closeQr = useCallback(() => setShowQr(false), [])
 
   async function copyLink() {
     if (!shareUrl) return
@@ -153,6 +156,11 @@ export function HostLobbyPage() {
               <Button variant="outline" onClick={() => void copyLink()} disabled={pending != null || !hasRoom}>
                 {copiedLink ? tx('已複製連結', 'Link copied') : tx('複製加入連結', 'Copy join link')}
               </Button>
+              {hasRoom ? (
+                <Button variant="outline" onClick={() => setShowQr(true)} disabled={pending != null}>
+                  {tx('顯示加入 QR 碼', 'Show join QR code')}
+                </Button>
+              ) : null}
               {hasRoom && inLobby ? (
                 <Button onClick={() => void start()} disabled={pending != null}>
                   {pending === 'start' ? tx('正在開始', 'Starting') : tx('開始答題', 'Start answering')}
@@ -264,6 +272,9 @@ export function HostLobbyPage() {
             </Panel>
           ) : null}
         </div>
+        {showQr && hasRoom && shareUrl ? (
+          <JoinQrOverlay url={shareUrl} roomCode={state.room.code} onClose={closeQr} />
+        ) : null}
       </main>
     </Frame>
   )

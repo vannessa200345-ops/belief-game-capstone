@@ -65,7 +65,7 @@ npm run dev
 
 Without `.env`, the app uses the local mock and still grades **信念原套**.
 
-1. Open `/host`, pick 信念原套, create a room, then start.
+1. Open `/host`, pick 信念原套, create a room, then start. After the room code exists, the host can copy the room code, copy the join link, or show a QR code of that same join link for people in the room to scan.
 2. Students open the host’s link (`/r/ROOMCODE`). The code comes from the link. **進入房間** leads to a name screen. Bare `/` is a short game entry with the same button; pasting a link is a small optional control, not a help page. Each turn shows the belief card (`public/cards/core/01.jpg` … `50.jpg`), then two Yes / No buttons. The buttons use a cropped face from the choice art (`public/choices/yes-face.jpg`, `public/choices/no-face.jpg`) and submit `yes` or `no`.
 3. Model answers live in `src/host/core-key.json`, `src/host/money-key.json`, and `src/host/relationship-key.json` (`yes` / `no`). They are not copied into the student-facing public deck JSON. When the host presses Start answering, `hostDeckPayload` loads the key for that deck.
 4. 金錢信念套 and 伴侶信念 show `public/cards/money` and `public/cards/relationship`, and they score, bar, and rank like core once the host starts.
